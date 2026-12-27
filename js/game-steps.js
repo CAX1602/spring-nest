@@ -88,6 +88,7 @@
   face('outer_w');
   hs('hs_grinder', 'gear_part');
   hs('hs_grinder', 'lens_blank');
+  hs('hs_bugwall'); // 灵视关闭时点一下：不得报出密码
   S.push({ op: 'lens', on: true });
   hs('hs_bugwall');
   shot('lens-bugwall-on');

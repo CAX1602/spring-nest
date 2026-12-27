@@ -73,10 +73,8 @@
       return null;
     }
     if (id === 'hs_bugwall') {
-      if (s.lensOn || RL.has(s, 'amber_lens')) {
-        return say('三排虫迹点：5、2、8。');
-      }
-      return say('只有浅虫斑，肉眼看不清。');
+      if (s.lensOn) return say('虫迹在琥珀光里亮了起来。');
+      return say('浅虫斑看不清，开灵视试试。');
     }
     if (id === 'hs_grinder') {
       if (item === 'gear_part') {

@@ -188,7 +188,7 @@
   Art.iconStatusBar = function (innerSVG) { return '<div class="pz-icon-status">' + innerSVG + '</div>'; };
   Art.statusSvg = function (inner, w) { return '<svg viewBox="0 0 460 44" width="' + (w || 360) + '" height="32" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:0 auto">' + inner + '</svg>'; };
 
-  Art.itemInner = function (id) { return (Art.ITEM_ICONS[id] || Art.ITEM_ICONS._default) ? Art.ITEM_ICONS[id] || Art.ITEM_ICONS._default() : ''; };
+  Art.itemInner = function (id) { var f = Art.ITEM_ICONS[id] || Art.ITEM_ICONS._default; if (typeof f === 'function') f = f(id); return typeof f === 'string' ? f : ''; };
   Art.itemIcon = function (id) { return Art.svgWrap('0 0 64 64', Art.itemInner(id), '', 'icon-svg'); };
   Art.itemLargeSVG = function (id) { return Art.svgWrap('0 0 64 64', Art.itemInner(id), '', 'inspect-svg'); };
 
