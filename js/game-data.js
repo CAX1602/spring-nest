@@ -1,190 +1,194 @@
-/* 《湖之四相·春相：白巢》静态配置表 */
+/* 《白巢》特写版静态配置：2 房 × 4 面 = 8 视角、右侧竖背包、特写柜、锁、残页、结局元数据 */
 (function (root) {
   'use strict';
   var RL = root.RL = root.RL || {};
 
   RL.GAME_ID = 'spring-nest';
-  RL.SAVE_KEY = 'quad_save_spring_nest_v1';
+  RL.SAVE_KEY = 'quad_save_spring_nest_v2'; // v2 独立存档；跨作 meta key 不变，已有点亮印章保留
   RL.LENS_ITEM = 'amber_lens';
-  RL.START_SCENE = 'hall';
-  RL.START_VIEW = 'hall_n';
+  RL.START_SCENE = 'outer';
+  RL.START_VIEW = 'outer_n';
   RL.START_ITEMS = [];
-  RL.PAGE_TOTAL = 5;
-  RL.SCENE_NAMES = { hall: '白鸦门廊', incub: '孵卵室', brew: '分液室', herb: '暖房', study: '标本书房', vault: '心室' };
+  RL.UI_CFG = { verticalInventory: true, invPerCol: 6, closeUp: true, holdMs: 650, compass: true };
+  RL.DESIGN_TARGET = { minViews: 8, minRooms: 2 };
 
-  RL.ITEMS = {
-    amber_lens: { name: '琥珀虫镜', short: '虫镜', desc: '右上角灵视开关显隐' },
-    amber_stone: { name: '琥珀原石', short: '原石', desc: '与铜镜框合成镜胚' },
-    brass_frame: { name: '铜镜框', short: '镜框', desc: '与琥珀原石合成镜胚' },
-    lens_blank: { name: '琥珀镜胚', short: '镜胚', desc: '在书房磨镜台磨成虫镜' },
-    crank_handle: { name: '发条把手', short: '把手', desc: '装到门廊上链机' },
-    dry_seed: { name: '干枯白种', short: '枯种', desc: '与净育液泡成饱种' },
-    glass_pipette: { name: '玻璃吸管', short: '吸管', desc: '从培养槽吸净育液' },
-    tinderbox: { name: '火绒盒', short: '火绒', desc: '点燃心室西墙烛台' },
-    pure_serum: { name: '净育液', short: '育液', desc: '与枯种泡成饱种' },
-    swollen_seed: { name: '饱胀白种', short: '饱种', desc: '种进暖房苗床' },
-    dew_core: { name: '白巢露核', short: '露核', desc: '安放进心室白巢卵座' },
-    shears: { name: '剪羽剪', short: '羽剪', desc: '剪取白鸦标本胸羽' },
-    white_feather: { name: '白鸦胸羽', short: '鸦羽', desc: '与铜丝缠成羽束' },
-    beeswax: { name: '蜂蜡块', short: '蜂蜡', desc: '与缠羽合成蜡封羽印' },
-    brass_wire: { name: '细铜丝', short: '铜丝', desc: '与白鸦羽缠成羽束' },
-    bound_feather: { name: '铜丝缠羽', short: '缠羽', desc: '蘸蜂蜡制成羽印' },
-    wax_seal: { name: '蜡封羽印', short: '羽印', desc: '封上心室白巢卵座' },
-    brass_key: { name: '黄铜钥匙', short: '铜钥', desc: '开心室侧门铜锁' },
-    secret_sigil: { name: '白羽秘印', short: '秘印', desc: '放上心室秘印祭台' },
-    nest_key: { name: '银巢钥', short: '巢钥', desc: '开心室四相之门' }
+  // 6 个墙面黄金槽位（均在 x 80..1020 内，右侧 x>1060 完全留给竖背包，永不相交）
+  RL.SLOT_RECTS = {
+    A: [80, 236, 184, 350],
+    B: [286, 90, 210, 172],
+    C: [286, 290, 210, 296],
+    D: [522, 270, 250, 316],
+    E: [798, 90, 222, 164],
+    F: [798, 278, 222, 308]
   };
 
-  // 6 房 × 4 视角闭环（right 环：n -> e -> s -> w -> n）
-  var ROOMS = ['hall', 'incub', 'brew', 'herb', 'study', 'vault'];
-  var DIR = [['n', '北'], ['e', '东'], ['s', '南'], ['w', '西']];
-  var SHORT_R = { hall: '门廊', incub: '孵房', brew: '分液', herb: '暖房', study: '书房', vault: '心室' };
-  RL.VIEWS = {};
-  RL.VIEW_DEFAULT = {};
-  ROOMS.forEach(function (r) {
-    RL.VIEW_DEFAULT[r] = r + '_n';
-    DIR.forEach(function (d, i) {
-      var id = r + '_' + d[0];
+  RL.ITEMS = {
+    brass_rim: { name: '黄铜镜框', short: '镜框', desc: '和琥珀原石合成透镜粗胚' },
+    amber_stone: { name: '琥珀原石', short: '琥珀', desc: '和铜镜框合成透镜粗胚' },
+    lens_blank: { name: '透镜粗胚', short: '镜胚', desc: '放上外厅西墙的磨镜台打磨' },
+    gear_part: { name: '传动齿轮', short: '齿轮', desc: '装进外厅磨镜台修好转轮' },
+    amber_lens: { name: '琥珀虫镜', short: '虫镜', desc: '点右上角灵视看虫迹隐字（永不收）' },
+    nutrient: { name: '四色育液', short: '育液', desc: '和干种子混成浸种糊' },
+    dry_seed: { name: '干种子', short: '种子', desc: '和营养液混成浸种糊' },
+    seed_paste: { name: '浸种糊', short: '种糊', desc: '种进里间东侧的生长苗床' },
+    seed_heart: { name: '白髓种核', short: '种核', desc: '放进里间西墙四相祭坛主座' },
+    beeswax: { name: '蜂蜡块', short: '蜂蜡', desc: '和白鸦羽合成蜡封羽印' },
+    white_feather: { name: '白鸦羽', short: '白羽', desc: '和蜂蜡合成蜡封羽印' },
+    bound_feather: { name: '蜡封羽印', short: '羽印', desc: '放进里间西墙祭坛左侧羽槽' },
+    small_key: { name: '小铜钥', short: '小钥', desc: '开里间南墙挂锁铁盒（特写里点锁）' },
+    secret_sigil: { name: '羽纹秘印', short: '秘印', desc: '放进里间西墙祭坛右侧暗槽' }
+  };
+
+  // 两房：outer 白鸦外厅（冷白苔绿）、inner 孵化里间（深青釉砖+暖金灯）
+  var roomSpec = [
+    { room: 'outer', prefix: 'outer', roomName: '白鸦外厅', dot: '#7fc7bd' },
+    { room: 'inner', prefix: 'inner', roomName: '孵化里间', dot: '#f0b44c' }
+  ];
+  var dirCN = { n: '北', e: '东', s: '南', w: '西' };
+  // 每视角热点 id 表（必须与 Art.SCENES 里 Art.hs 画出的 id 完全一致）
+  var hsTable = {
+    outer_n: ['hs_hook', 'cab_tall', 'pz_gears', 'hs_stove'],
+    outer_e: ['door_to_inner', 'hs_door_plaque', 'cab_shoes'],
+    outer_s: ['pz_sort', 'cab_brew', 'cab_iron_mini', 'hs_sink'],
+    outer_w: ['hs_dbox', 'hs_grinder', 'pz_fold', 'hs_bugwall', 'cab_desk'],
+    inner_n: ['pz_tilt', 'cab_incub', 'hs_incubator'],
+    inner_e: ['pz_seg', 'hs_bed', 'cab_herb_pot', 'hs_can'],
+    inner_s: ['hs_sbox', 'pz_eq', 'cab_wallbox'],
+    inner_w: ['door_to_outer', 'hs_feather_slot', 'hs_altar', 'hs_sigil_slot']
+  };
+  RL.VIEWS = {}; RL.VIEW_DEFAULT = { outer: 'outer_n', inner: 'inner_w' }; RL.VIEW_HS = {};
+  roomSpec.forEach(function (rs) {
+    var order = ['n', 'e', 's', 'w'];
+    order.forEach(function (d, i) {
+      var id = rs.prefix + '_' + d;
       RL.VIEWS[id] = {
-        room: r,
-        title: SHORT_R[r] + '·' + d[1],
-        left: r + '_' + DIR[(i + 3) % 4][0],
-        right: r + '_' + DIR[(i + 1) % 4][0]
+        room: rs.room,
+        title: rs.roomName + ' · ' + dirCN[d],
+        dir: d, roomDot: rs.dot,
+        left: rs.prefix + '_' + order[(i + 3) % 4],
+        right: rs.prefix + '_' + order[(i + 1) % 4]
       };
+      RL.VIEW_HS[id] = hsTable[id].slice();
     });
   });
 
-  RL.VIEW_HS = {
-    hall_n: ['door_h_inc', 'hall_clock', 'hall_bench', 'pz_gears', 'hall_win', 'hall_crest'],
-    hall_e: ['npc_keeper', 'hall_shelf', 'hall_winder', 'hall_specimen', 'hall_frame', 'door_h_brew'],
-    hall_s: ['hall_chart', 'hall_crate', 'hall_boiler', 'hall_jars', 'hall_win_s'],
-    hall_w: ['hall_mirror', 'hall_cab', 'hall_valve', 'hall_clue_d1'],
-    incub_n: ['door_inc_h', 'incub_thermo', 'incub_tray', 'pz_tilt', 'incub_win', 'incub_d2_clue'],
-    incub_e: ['incub_pod', 'incub_cage', 'incub_drawer', 'incub_heater', 'incub_jars'],
-    incub_s: ['incub_sink', 'incub_poster', 'incub_basket', 'incub_shelf', 'door_inc_herb'],
-    incub_w: ['incub_tank', 'incub_apron', 'incub_gauge', 'incub_box'],
-    brew_n: ['door_brew_h', 'brew_valves', 'brew_bottles', 'pz_sort', 'brew_pipes_e', 'brew_cab'],
-    brew_s: ['brew_win', 'brew_barrel', 'brew_still', 'brew_shelf', 'door_brew_study'],
-    brew_w: ['brew_vat', 'brew_chart', 'brew_taps', 'brew_crate_f'],
-    brew_e: ['brew_apron', 'brew_win_e', 'brew_bench', 'brew_filter', 'brew_jars_f'],
-    herb_n: ['door_herb_inc', 'herb_lamp_row', 'herb_pots', 'pz_seg', 'herb_win', 'herb_cab'],
-    herb_s: ['herb_vine', 'herb_mist', 'herb_bed', 'herb_tank', 'door_herb_study'],
-    herb_w: ['herb_cab_a', 'herb_frame', 'herb_ferns', 'herb_jars', 'herb_grow_clue'],
-    herb_e: ['herb_pot_a', 'herb_tools_c', 'herb_hive', 'herb_bench_f'],
-    study_n: ['door_study_brew', 'study_shelf_b', 'study_desk_c', 'pz_fold', 'study_win', 'study_bookcase'],
-    study_e: ['study_cab_a', 'study_skull', 'study_grind', 'study_case_d', 'door_study_vault'],
-    study_s: ['study_stool', 'study_table_s', 'study_globe', 'study_shelf_f', 'door_study_herb'],
-    study_w: ['study_frame_w', 'study_nook', 'study_sbox', 'study_clue_s1'],
-    vault_n: ['door_vault_study', 'vault_plate417', 'vault_offering_table', 'pz_eq', 'vault_lamp_e', 'vault_urn'],
-    vault_s: ['vault_mural', 'vault_nest', 'vault_gate', 'vault_altar'],
-    vault_w: ['vault_stele_a', 'vault_candles', 'vault_sbox', 'vault_s2_clue'],
-    vault_e: ['vault_egg_a', 'vault_book', 'vault_cab_c', 'vault_sigil', 'vault_jar_f']
+  // 标准两抽屉特写柜模板：box=[356,108,568,400]、d0/d1 拉开互不相交且避开挂锁与退出箭头
+  function twoDrawers(items0, pages0, items1, pages1) {
+    return [
+      { key: 'd0', kind: 'drawer', rect: [392, 172, 496, 108], pullDy: 20, items: items0 || [], pages: pages0 || [] },
+      { key: 'd1', kind: 'drawer', rect: [392, 342, 496, 108], pullDy: 20, items: items1 || [], pages: pages1 || [] }
+    ];
+  }
+  RL.ZOOMABLE = {
+    cab_tall: {
+      label: '白漆高立柜', color: '#e2dac6', wall: '#38524a', box: [356, 108, 568, 400],
+      parts: twoDrawers(['brass_rim'], [1], [], []) // 上格有镜框与残页 1，下格全空
+    },
+    cab_shoes: {
+      label: '门边矮鞋柜', color: '#6b5036', wall: '#33483f', box: [356, 108, 568, 400],
+      parts: twoDrawers(['dry_seed'], [], [], []) // 上格干种子，下格全空
+    },
+    cab_brew: {
+      label: '分液矮木柜', color: '#5d4630', wall: '#33483f', box: [356, 108, 568, 400],
+      parts: twoDrawers([], [4], [], []) // 上格残页 4，下格全空
+    },
+    cab_desk: {
+      label: '旧书桌抽屉', color: '#6f5238', wall: '#33483f', box: [356, 108, 568, 400],
+      parts: twoDrawers([], [], [], []) // 两个空抽屉（纯空柜体验）
+    },
+    cab_iron_mini: {
+      label: '墙挂小铁盒', color: '#586562', wall: '#33483f', box: [386, 152, 508, 250], legH: 34,
+      parts: [{ key: 'd0', kind: 'drawer', rect: [424, 212, 432, 108], pullDy: 20, items: [], pages: [] }]
+    },
+    cab_incub: {
+      label: '孵化立柜', color: '#c8b994', wall: '#1d3b36', box: [356, 108, 568, 400],
+      parts: twoDrawers(['amber_stone'], [2], [], []) // 上格琥珀原石与残页 2，下格空
+    },
+    cab_herb_pot: {
+      label: '园艺空木箱', color: '#6a4f32', wall: '#1d3b36', box: [356, 108, 568, 400],
+      parts: twoDrawers([], [], [], []) // 整只空木箱
+    },
+    cab_wallbox: {
+      label: '挂锁铁盒', color: '#4f5d5b', wall: '#1d3b36', box: [366, 136, 548, 300], legH: 34,
+      lockFlag: 'wallboxUnlocked', itemUnlock: { item: 'small_key', flag: 'wallboxUnlocked' },
+      parts: [{ key: 'd0', kind: 'drawer', rect: [404, 210, 472, 108], pullDy: 20, items: ['secret_sigil'], pages: [3] }]
+    }
   };
 
   RL.LOOT_PLACE = {
-    pz_gears: '门廊齿轮台暗格',
-    pz_tilt: '温控台暖格',
-    pz_fold: '折纸台底格',
-    pz_seg: '生长灯台蜂蜡格',
-    pz_sort: '分液架底格',
-    pz_eq: '心室铜匣暗格',
-    incub_box: '孵房铁盒',
-    hall_winder: '上链机抽屉',
-    hall_specimen: '标本柜抽屉',
-    brew_vat: '培养槽取样盒',
-    herb_bed: '巨花花心苗床'
+    pz_gears: '外厅齿轮台暗舱',
+    pz_sort: '外厅分液架下格',
+    pz_eq: '里间方程柜暗舱',
+    hs_dbox: '外厅西墙密码匣',
+    hs_sbox: '里间羽符箱',
+    hs_bed: '里间生长苗床'
   };
-
-  RL.TOOL_RULES = {
-    crank_handle: function (s) { return !!s.flags.winderOn; },
-    shears: function (s) { return !!s.flags.featherCut; },
-    glass_pipette: function (s) { return !!s.flags.pipetteUsed; },
-    tinderbox: function (s) { return !!s.flags.candlesLit; },
-    brass_key: function (s) { return !!s.flags.vaultDoorOpen; },
-    nest_key: function (s) { return !!s.flags.gateKeyUsed; }
-  };
-  RL.PERMANENT_TOOLS = [{ id: 'amber_lens', flag: 'lensUnlocked', noteId: 'lens_note' }];
 
   RL.DLOCKS = {
     d1: {
-      title: '铜符锁', len: 3, answer: [6, 3, 9], flag: 'dl_cab_open', initDigits: [0, 0, 0],
-      hints: ['门廊西墙上有虫爬过的细痕，用灵视看。', '开琥珀虫镜灵视，暗柜上方铜牌显出三簇虫点：六、三、九。', '依次拨到 6、3、9 再按钥匙钮。']
-    },
-    d2: {
-      title: '孔眼锁', len: 3, answer: [2, 8, 5], flag: 'dl_box_open', initDigits: [0, 0, 0],
-      revealHs: 'incub_box', revealItems: ['crank_handle'],
-      hints: ['孵卵室北墙铜牌刻着三簇孔眼。', '从左往右数三簇孔：2 个、8 个、5 个。', '依次拨到 2、8、5 再按钥匙钮。']
+      title: '密码铜匣', len: 3, answer: [5, 2, 8], flag: 'd1Open',
+      revealHs: 'hs_dbox', revealItems: ['white_feather'], initDigits: [0, 0, 0],
+      hints: [
+        '密码藏在外厅西墙那面看似空白的虫迹墙里，得用琥珀虫镜照出来。',
+        '先做成琥珀虫镜：高立柜拿镜框、孵化立柜拿琥珀原石合成镜胚，再用齿轮修好磨镜台打磨。开灵视看虫迹墙的三堆光点。',
+        '三堆虫点依次是 5、2、8，把密码匣三轮拨到 5、2、8 点钥匙。'
+      ]
     }
   };
   RL.SLOCKS = {
     s1: {
-      title: '羽符锁', symbols: ['sun', 'moon', 'wave', 'tri'], answer: ['moon', 'wave', 'sun'], flag: 'sl_sbox_open',
-      initVals: ['sun', 'sun', 'sun'],
-      hints: ['书房西墙铜牌在灵视下会显形。', '开琥珀虫镜灵视看书房西墙：月牙、波纹、日轮。', '从左到右拨成 月牙 → 波纹 → 日轮，再按钥匙钮。']
-    },
-    s2: {
-      title: '烛印锁', symbols: ['sun', 'moon', 'wave', 'tri'], answer: ['tri', 'sun', 'wave'], flag: 'sl_vault_open',
-      initVals: ['sun', 'sun', 'sun'],
-      hints: ['心室西墙烛台点着后，上方铜牌会受热显字。', '用火绒盒点燃心室西墙三烛，抬头看铜牌：三角、日轮、波纹。', '从左到右拨成 三角 → 日轮 → 波纹，再按钥匙钮。']
+      title: '羽符箱', symbols: ['moon', 'wave', 'sun', 'tri'], answer: ['moon', 'wave', 'sun'],
+      flag: 's1Open', revealHs: 'hs_sbox', revealItems: ['small_key'], initVals: ['sun', 'sun', 'sun'],
+      hints: [
+        '里间南墙羽符箱上的三个转盘，要对照同面墙上的符号壁画。',
+        '壁画被油布盖着：先解开里间北墙的滚珠温控台让排风扇转起来，吹开油布就能看见三个符号。',
+        '壁画从左到右是弯月、波浪、太阳。把三轮拨成这三样后点钥匙。'
+      ]
     }
   };
 
-  function featherPath(cx, cy, s, col, rot) {
-    return '<g transform="translate(' + cx + ',' + cy + ') rotate(' + (rot || 0) + ') scale(' + s + ')">' +
-      '<path d="M 0 -20 C 12 -14 12 8 0 22 C -12 8 -12 -14 0 -20 Z" fill="' + (col || '#f2eee0') + '" stroke="#2b2418" stroke-width="2"/>' +
-      '<line x1="0" y1="-18" x2="0" y2="28" stroke="#6b5b3e" stroke-width="2"/>' +
-      '<path d="M 0 -10 L -8 -3 M 0 -2 L -9 5 M 0 6 L -7 12 M 0 -10 L 8 -3 M 0 -2 L 9 5 M 0 6 L 7 12" stroke="#8a7a5c" stroke-width="1.5"/>' +
-      '</g>';
-  }
-  function crackPath(cx, cy, s) {
-    return '<g transform="translate(' + cx + ',' + cy + ') scale(' + s + ')"><ellipse cx="0" cy="0" rx="22" ry="27" fill="#e8e2d0" stroke="#2b2418" stroke-width="2.5"/>' +
-      '<path d="M -22 2 L -10 -6 L -3 5 L 8 -7 L 15 3 L 22 -2" fill="none" stroke="#8a3224" stroke-width="3"/></g>';
-  }
-  function pageSVG(inner) {
-    return '<svg viewBox="0 0 240 48" width="216" height="44" xmlns="http://www.w3.org/2000/svg">' +
-      '<rect x="4" y="2" width="232" height="44" rx="4" fill="#d8ceb2" opacity=".22"/>' + inner + '</svg>';
+  RL.TOOL_RULES = {
+    small_key: function (s) { return !!s.flags.wallboxUnlocked; }
+  };
+  RL.PERMANENT_TOOLS = [{ id: 'amber_lens', flag: 'lensUnlocked', noteId: 'lens_note' }];
+
+  RL.PAGE_TOTAL = 5;
+  function pageIcon(kind) {
+    var inner = '';
+    if (kind === 1) inner = '<path d="M 60 10 C 76 18 74 38 60 50 C 46 38 44 18 60 10 Z" fill="#7fc7bd" stroke="#24190c" stroke-width="3"/><line x1="60" y1="12" x2="60" y2="54" stroke="#24190c" stroke-width="3"/>';
+    else if (kind === 2) inner = '<ellipse cx="60" cy="32" rx="20" ry="24" fill="#efe5cb" stroke="#24190c" stroke-width="3"/><path d="M 48 28 L 56 34 L 64 26 L 72 36" fill="none" stroke="#8a2c1c" stroke-width="3"/>';
+    else if (kind === 3) inner = '<polygon points="60,8 76,26 60,52 44,26" fill="#c99a4b" stroke="#24190c" stroke-width="3"/><circle cx="60" cy="27" r="5" fill="#24190c"/>';
+    else if (kind === 4) inner = '<circle cx="60" cy="30" r="20" fill="none" stroke="#7fc7bd" stroke-width="4"/><circle cx="60" cy="30" r="7" fill="#c99a4b"/>';
+    else inner = '<polygon points="60,6 70,24 90,30 70,36 60,54 50,36 30,30 50,24" fill="#f0cf7c" stroke="#24190c" stroke-width="3"/>';
+    return function () {
+      return '<svg viewBox="0 0 120 62" width="110" height="56" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="3" width="112" height="56" rx="4" fill="#efe3c2" stroke="#8c6b35" stroke-width="2"/>' + inner + '</svg>';
+    };
   }
   RL.PAGES = {
-    1: { title: '残页一', iconsHTML: function () { return pageSVG(featherPath(78, 24, 0.8, '#f4f0e2', -18) + crackPath(152, 24, 0.7) + '<circle cx="118" cy="24" r="3" fill="#b8a86a"/>'); }, text: '蛋壳白，羽更白。' },
-    2: { title: '残页二', iconsHTML: function () { return pageSVG('<circle cx="70" cy="24" r="13" fill="#e8c96a" stroke="#2b2418" stroke-width="2"/><path d="M 120 38 L 120 12 M 120 24 C 104 24 102 10 104 10 C 116 10 120 20 120 24 C 136 24 138 10 136 10 C 124 10 120 20 120 24" stroke="#5b8a56" stroke-width="3" fill="none"/>' + featherPath(176, 24, 0.75, '#f4f0e2', 20)); }, text: '灯亮时，花才肯开。' },
-    3: { title: '残页三', iconsHTML: function () { return pageSVG(featherPath(58, 24, 0.75, '#efe8d2', -24) + featherPath(120, 24, 0.9, '#ffffff', 0) + featherPath(182, 24, 0.75, '#efe8d2', 24)); }, text: '镜下见真羽。' },
-    4: { title: '残页四', iconsHTML: function () { return pageSVG(featherPath(104, 24, 0.85, '#f4f0e2', -38) + featherPath(136, 24, 0.85, '#d8d0ba', 38) + crackPath(186, 26, 0.5)); }, text: '巢空不是因为贼。' },
-    5: { title: '残页五', iconsHTML: function () { return pageSVG('<circle cx="120" cy="24" r="18" fill="none" stroke="#b8a86a" stroke-width="2.5"/>' + featherPath(64, 24, 0.7, '#f4f0e2', -50) + featherPath(120, 24, 0.8, '#ffffff', 0) + featherPath(176, 24, 0.7, '#f4f0e2', 50)); }, text: '五印合一，门向湖开。' }
+    1: { title: '育巢手记 · 一', iconsHTML: pageIcon(1), text: '羽落进没有蛋的巢里。' },
+    2: { title: '育巢手记 · 二', iconsHTML: pageIcon(2), text: '壳裂的时候别出声。' },
+    3: { title: '育巢手记 · 三', iconsHTML: pageIcon(3), text: '左羽槽，右暗槽。' },
+    4: { title: '育巢手记 · 四', iconsHTML: pageIcon(4), text: '四色液混匀才喂。' },
+    5: { title: '育巢手记 · 五', iconsHTML: pageIcon(5), text: '五羽齐聚，白鸦破壳。' }
   };
-  RL.pageMergeHTML = function (s) {
-    return '<div style="text-align:center"><div><svg viewBox="-40 -30 80 60" width="72" height="54" xmlns="http://www.w3.org/2000/svg">' +
-      '<circle cx="0" cy="0" r="25" fill="none" stroke="#e8cf7a" stroke-width="2"/>' +
-      '<path d="M 0 -22 C 12 -14 12 8 0 22 C -12 8 -12 -14 0 -22 Z" fill="#ffffff" stroke="#2b2418" stroke-width="2"/></svg></div>' +
-      '<p style="margin:4px 0;color:#efe4b8">五片羽痕拼成一枚「白羽秘印」：灵视之下，东墙取印，归位于南。</p></div>';
-  };
-  RL.ON_ALL_PAGES = function (s, ev) {
-    s.flags.allPages = true;
-    RL.note(s, 'note_pages_full', '五页合一', '五页羽痕合成白羽秘印图：灵视在偏心室东墙找秘印，安到心室南墙秘印祭台。');
-    if (ev) ev.push({ t: 'say', lines: [{ who: 'narr', text: '五页拼合，羽印成形。' }] });
-  };
+  RL.pageMergeHTML = function () { return '<b>五页合一：</b>左羽印、右秘印、中央白髓种核，白巢门即可破壳归一。'; };
 
-  RL.ENDING_META = {
-    gameKey: 'spring',
-    code: '417',
-    cubeColor: '#eef4f2',
-    cubeName: '白方块',
-    confirmTitle: '四相之门',
-    normalLabel: '封存',
-    trueLabel: '归一',
-    backLabel: '再看',
-    normalEndTitle: '白巢封存',
-    trueEndTitle: '破壳归一',
-    normalEndDesc: '你把春天封进白巢，湖在门外继续结冰。',
-    trueEndDesc: '蛋壳从里面裂开，第一只白鸦飞向了湖心。',
-    codeLabel: '春相密符',
-    codeTip: '同站下一相自动继承；离线请记下这组三位密符。',
-    otherHint: '集齐 5 张残页，并在灵视下取下安放白羽秘印，可开真结局。',
-    portalURL: 'https://cax1602.github.io/four-phases-lake/',
-    portalLabel: '湖之四相总入口',
-    seriesTag: '湖之四相 · 春相 白巢',
-    returnView: 'vault_s',
-    nextURL: 'https://cax1602.github.io/summer-theatre/',
-    nextLabel: '下一相 · 影戏院 ›'
-  };
   RL.WHO_NAMES = { keeper: '孵师' };
+  RL.INTRO_LINES = [
+    { who: 'narr', text: '外厅冷，里间暖。' },
+    { who: 'narr', text: '白鸦回来了，巢里却是空的。' }
+  ];
+  RL.ENDING_META = {
+    gameKey: 'spring', code: '417', cubeColor: '#eef4f2', cubeName: '白方块',
+    confirmTitle: '四相之门', normalLabel: '封存', trueLabel: '破壳', backLabel: '再看',
+    normalEndTitle: '封存之春', trueEndTitle: '破壳归一',
+    normalEndDesc: '白方块被铅盒封住，白鸦围着育所飞了一夜。',
+    trueEndDesc: '蛋壳从里面裂开，第一只白鸦飞向了湖心。',
+    codeLabel: '春相密符', codeTip: '同站下一相自动继承；离线请记下这组三位密符。',
+    otherHint: '要开真结局：集齐 5 残页，并把蜡封羽印与羽纹秘印放入祭坛两侧。',
+    portalURL: 'https://cax1602.github.io/four-phases-lake/', portalLabel: '湖之四相总入口',
+    seriesTag: '湖之四相 · 春相 白巢',
+    returnView: 'inner_w',
+    nextURL: 'https://cax1602.github.io/summer-theatre/', nextLabel: '下一相 · 影戏院 ›'
+  };
 })(typeof window !== 'undefined' ? window : globalThis);

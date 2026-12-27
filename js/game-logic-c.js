@@ -1,106 +1,76 @@
-/* 《白巢》组合、机关奖励、里程碑提示、结局条件与开局旁白 */
+/* 《白巢》特写版：组合、机关奖励、分级里程碑提示、结局条件与透镜保护钩子 */
 (function (root) {
   'use strict';
-  var RL = root.RL;
+  var RL = root.RL = root.RL || {};
+  function say(t) { return RL.evSay(t); }
 
   RL.COMBO_LIST = [
-    { a: 'amber_stone', b: 'brass_frame', run: function (s) { RL.take(s, 'amber_stone'); RL.take(s, 'brass_frame'); RL.give(s, 'lens_blank'); s.flags.made_lens_blank = true; return RL.evLines([RL.pickupLine('lens_blank')]); } },
-    { a: 'dry_seed', b: 'pure_serum', run: function (s) { RL.take(s, 'dry_seed'); RL.take(s, 'pure_serum'); RL.give(s, 'swollen_seed'); s.flags.made_swollen_seed = true; return RL.evLines([RL.pickupLine('swollen_seed')]); } },
-    { a: 'white_feather', b: 'brass_wire', run: function (s) { RL.take(s, 'white_feather'); RL.take(s, 'brass_wire'); RL.give(s, 'bound_feather'); s.flags.made_bound_feather = true; return RL.evLines([RL.pickupLine('bound_feather')]); } },
-    { a: 'bound_feather', b: 'beeswax', run: function (s) { RL.take(s, 'bound_feather'); RL.take(s, 'beeswax'); RL.give(s, 'wax_seal'); s.flags.made_wax_seal = true; return RL.evLines([RL.pickupLine('wax_seal')]); } }
+    { a: 'brass_rim', b: 'amber_stone', run: function (s) { RL.take(s, 'brass_rim'); RL.take(s, 'amber_stone'); RL.give(s, 'lens_blank'); return RL.evLines([RL.pickupLine('lens_blank')]); } },
+    { a: 'dry_seed', b: 'nutrient', run: function (s) { RL.take(s, 'dry_seed'); RL.take(s, 'nutrient'); RL.give(s, 'seed_paste'); return RL.evLines([RL.pickupLine('seed_paste')]); } },
+    { a: 'beeswax', b: 'white_feather', run: function (s) { RL.take(s, 'beeswax'); RL.take(s, 'white_feather'); RL.give(s, 'bound_feather'); return RL.evLines([RL.pickupLine('bound_feather')]); } }
   ];
 
   RL.PZ_REWARDS = {
-    sp_gears: function (s) { s.flags.gearsPower = true; RL.revealLoot(s, 'pz_gears', ['shears', 'brass_key']); return RL.evSay('齿轮盘停稳，动力柜底格弹开了。'); },
-    sp_tilt: function (s) { s.flags.incubWarm = true; RL.revealLoot(s, 'pz_tilt', ['amber_stone', 'dry_seed']); return RL.evSay('双珠归位，温控台暖格弹开了。'); },
-    sp_sort: function (s) { s.flags.sortFlowOn = true; RL.revealLoot(s, 'pz_sort', ['brass_wire']); return RL.evSay('四色药液分流成功，底格露出一卷细铜丝。'); },
+    sp_gears: function (s) { RL.revealLoot(s, 'pz_gears', ['gear_part']); return say('齿轮台暗舱弹开了。'); },
+    sp_sort: function (s) { RL.revealLoot(s, 'pz_sort', ['nutrient']); return say('四色育液流进了净瓶。'); },
+    sp_eq: function (s) { RL.revealLoot(s, 'pz_eq', ['beeswax']); return say('方程柜暗舱滚出一块蜂蜡。'); },
+    sp_tilt: function (s) { s.flags.ventOpen = true; return say('排风扇转起来，吹开了里间南墙的油布。'); },
     sp_seg: function (s) {
       s.flags.growLightOn = true;
-      RL.revealLoot(s, 'pz_seg', ['beeswax']);
-      if (s.flags.seedPlanted && !s.flags.flowerBloom) { s.flags.flowerBloom = true; RL.revealLoot(s, 'herb_bed', ['dew_core']); return RL.evSay('生长灯全亮，蜂蜡格弹开，暖房的巨花也开了！'); }
-      return RL.evSay('生长灯全亮了，台面暖格里有一块蜂蜡。');
+      var ev = say('生长灯全亮了，苗床亮起暖光。');
+      var b = RL.tryBloom ? RL.tryBloom(s) : null;
+      if (b) ev = ev.concat(b);
+      return ev;
     },
-    sp_fold: function (s) { s.flags.foldDone = true; RL.revealLoot(s, 'pz_fold', ['glass_pipette', 'tinderbox']); return RL.evSay('折翼重合，折纸台底格弹开了。'); },
-    sp_eq: function (s) { s.flags.vaultSealOpen = true; RL.revealLoot(s, 'pz_eq', ['nest_key']); return RL.evSay('方程式解开，铜匣暗格里露出一把银钥。'); }
+    sp_fold: function (s) {
+      var ev = say('纸鹤展开，折出一页手记。');
+      RL.pushPageNote(s, ev, 5);
+      return ev;
+    }
   };
 
   RL.CLAIM_ITEM_HOOKS = {
-    amber_lens: function (s) { RL._h.lensNote(s); }
+    amber_lens: function (s) {
+      s.flags.lensUnlocked = true;
+      RL.note(s, 'lens_note', '琥珀虫镜', '右上角「灵视」开关可切换虫镜显影，照出隐藏虫迹。');
+    }
   };
 
-  function pzN(s) {
-    var k = ['sp_gears', 'sp_tilt', 'sp_sort', 'sp_seg', 'sp_fold', 'sp_eq'], n = 0;
-    for (var i = 0; i < k.length; i++) if (s.flags['pzDone_' + k[i]]) n++;
-    return n;
-  }
-  function allPz(s) { return pzN(s) === 6; }
+  function plDone(s) { return ['sp_sort', 'sp_fold', 'sp_gears', 'sp_tilt', 'sp_seg', 'sp_eq'].every(function (k) { return !!s.flags['pzDone_' + k]; }); }
+  function plCount(s) { var n = 0; ['sp_sort', 'sp_fold', 'sp_gears', 'sp_tilt', 'sp_seg', 'sp_eq'].forEach(function (k) { if (s.flags['pzDone_' + k]) n++; }); return n; }
 
-  // [room, done(s), h1, h2, h3]（done 全部基于持久 flag / 残页，消耗道具后不倒退）
-  var MS = [
-    ['hall', function (s) { return s.flags.pzDone_sp_gears; }, '门廊北墙的动力齿轮台还没合上。', '点门廊·北中间的绿铜斜面台（齿轮台）。', '去门廊·北点 D 位齿轮台，解开 3×3 齿轮啮合机关。'],
-    ['hall', function (s) { return s.flags.looted_pz_gears_shears && s.flags.looted_pz_gears_brass_key; }, '齿轮台弹开的暗格里有东西没拿。', '点齿轮台里金色 ▼ 徽章，把两件东西都收进包。', '连点两次齿轮台热点，收走剪羽剪和黄铜钥匙。'],
-    ['hall', function (s) { return s.flags.looted_hall_specimen_white_feather; }, '标本台里的白鸦胸羽需要剪下来。', '用齿轮台里拿到的剪羽剪点门廊·东的白鸦标本。', '在背包点剪羽剪，再点门廊·东 D 位标本柜，然后空手点它收下白鸦胸羽。'],
-    ['hall', function (s) { return s.flags.featherCut ? true : false; }, '剪羽剪用完会自动收走，别慌。', '检查背包：剪羽剪已完成使命收纳，胸羽在标本抽屉里点取。', '若胸羽没拿到，空手点门廊·东标本柜上方的 ▼ 徽章。'],
-    ['incub', function (s) { return s.flags.pzDone_sp_tilt; }, '孵卵室北墙的温控台太冷，解开双珠倾斜盘。', '点孵房·北 D 位的滚珠温控台。', '去孵房·北解开 sp_tilt 双珠迷宫机关。'],
-    ['incub', function (s) { return s.flags.looted_pz_tilt_amber_stone && s.flags.looted_pz_tilt_dry_seed; }, '温控台暖格里露出了两件东西。', '点温控台上的 ▼ 徽章两次，把琥珀原石和干枯白种拿走。', '连点两次孵房·北温控台热点收齐原石与枯种。'],
-    ['incub', function (s) { return s.flags.dl_box_open; }, '孵房西墙有个三位孔眼锁铁盒。', '对照孵房·北上方的孔眼铜牌（三簇点：2、8、5）拨铁盒。', '点孵房·西 F 位铁盒，把数字拨成 2、8、5 提交。'],
-    ['brew', function (s) { return s.flags.pzDone_sp_sort; }, '分液室北墙的四色分液架还没分好。', '点分液·北 D 位分液架控制台。', '解开 brew 的 sp_sort 四色分杯机关。'],
-    ['brew', function (s) { return s.flags.looted_pz_sort_brass_wire; }, '分液架底格露出了一卷细铜丝。', '点分液架上的 ▼ 徽章把细铜丝拿进背包。', '点 brew_n 的分液架热点一次领取细铜丝。'],
-    ['brew', function (s) { return s.flags.pipetteUsed; }, '培养槽里的净育液要用玻璃吸管取。', '先去书房折纸台（study）解开折纸机关拿玻璃吸管，再来分液·西 A 位培养槽。', '拿到玻璃吸管后，在背包选中它点分液·西的 brew_vat 培养槽，再空手点 ▼ 收净育液。'],
-    ['herb', function (s) { return s.flags.pzDone_sp_seg; }, '暖房北墙的生长灯阵是暗的，先点亮它。', '点暖房·北 D 位灯管板控制台，解开灯管组合。', '解开 herb 的 sp_seg 机关，growLightOn 就会亮起并露出蜂蜡。'],
-    ['herb', function (s) { return s.flags.looted_pz_seg_beeswax; }, '生长灯台暖格里有一块蜂蜡。', '点生长灯台的 ▼ 徽章收走蜂蜡块。', '点 herb_n 的 pz_seg 热点收蜂蜡。'],
-    ['herb', function (s) { return s.flags.flowerBloom && s.flags.looted_herb_bed_dew_core; }, '把泡好的白种种进暖房南墙的苗床。', '枯种 + 净育液 合成饱胀白种，点种进 herb_s 的苗床（需生长灯已亮）。', 'comb 枯种和净育液得饱种，对 herb_s C 位苗床使用，再点苗床 ▼ 收白巢露核。'],
-    ['study', function (s) { return s.flags.pzDone_sp_fold; }, '书房北墙的标本折纸台藏着工具。', '点书房·北 D 位折纸台控制台解开折纸打孔。', '解开 study 的 sp_fold 机关。'],
-    ['study', function (s) { return s.flags.looted_pz_fold_glass_pipette && s.flags.looted_pz_fold_tinderbox; }, '折纸台底格露出了两件工具。', '连点折纸台 ▼ 徽章两次，收下玻璃吸管和火绒盒。', '在 study_n 连点 pz_fold 两次收齐吸管与火绒盒。'],
-    ['study', function (s) { return s.flags.lensUnlocked; }, '磨制琥珀虫镜需要镜胚和磨镜台。', '琥珀原石 + 铜镜框 组合成镜胚；铜镜框在门廊上链机里（先用发条把手开上链机）。', '发条把手来自孵房 d2 铁盒（258）。把手装到 hall_e 的 hall_winder 得铜镜框，与 pz_tilt 的原石合成镜胚，再去 study_e 的 study_grind 磨镜台使用镜胚。'],
-    ['vault', function (s) { return s.flags.vaultDoorOpen; }, '进心室要先开书房东墙的黄铜侧门。', '黄铜钥匙在门廊齿轮台奖励里。拿到后去书房·东 G 位侧门。', '对 study_e 的 door_study_vault 使用黄铜钥匙，再空手点它进入心室。'],
-    ['vault', function (s) { return s.flags.pzDone_sp_eq && s.flags.looted_pz_eq_nest_key; }, '心室内的方程式铜匣藏着开终局门的银巢钥。', '点心室·北 D 位方程式铜匣控制台（sp_eq）并解开，再点 ▼ 收银巢钥。', '在 vault_n 解开 sp_eq，然后点 pz_eq 一次收 nest_key。'],
-
-    // room:'any' 主线兜底链（按完整通关顺序，done 用持久 flag 永不倒退）
-    ['any', function (s) { return s.flags.pzDone_sp_gears && s.flags.looted_pz_gears_shears && s.flags.looted_pz_gears_brass_key; }, '先恢复门廊动力：门廊·北齿轮台。', '解开 hall_n 的 sp_gears，并点两次 ▼ 收下剪羽剪和黄铜钥匙。', '在 hall_n 解开齿轮台，连点两次 pz_gears 拿齐羽剪和铜钥。'],
-    ['any', function (s) { return s.flags.pzDone_sp_tilt && s.flags.looted_pz_tilt_dry_seed; }, '去孵卵室解温控台，拿原石与枯种。', '门廊·北 A 位门去孵房，解孵房·北温控台 sp_tilt 并收两次 ▼。', '从 hall_n 点 door_h_inc 进孵房，解 sp_tilt 后连点两次 pz_tilt。'],
-    ['any', function (s) { return s.flags.dl_box_open && s.flags.looted_incub_box_crank_handle; }, '孵房西墙铁盒里有发条把手。', '解孵房·北孔眼铜牌线索（2、8、5），开孵房·西铁盒 d2 并拿走把手。', '孵房·西点 incub_box，数字拨 258 提交，再空手点一次收发条把手。'],
-    ['any', function (s) { return s.flags.winderOn && s.flags.looted_hall_winder_brass_frame; }, '把发条把手装到门廊上链机，取出铜镜框。', '回门廊·东 C 位上链机，用发条把手启动并收 ▼ 里的铜镜框。', '在 hall_e 对 hall_winder 使用 crank_handle，再点 hall_winder 收 brass_frame。'],
-    ['any', function (s) { return s.flags.pzDone_sp_seg && s.flags.looted_pz_seg_beeswax; }, '先去暖房点亮生长灯，顺便拿蜂蜡。', '孵房·南 G 位门进暖房，解暖房·北 sp_seg 灯管阵并收蜂蜡。', '在 herb_n 解 sp_seg，点 pz_seg 收 beeswax，生长灯亮起。'],
-    ['any', function (s) { return s.flags.pzDone_sp_fold && s.flags.looted_pz_fold_glass_pipette; }, '去标本书房解折纸台，拿玻璃吸管和火绒盒。', '暖房·南 G 位门进书房，解书房·北 sp_fold 折纸机关并点两次 ▼。', '在 study_n 解 sp_fold，连点两次 pz_fold 拿吸管与火绒盒。'],
-    ['any', function (s) { return s.flags.pzDone_sp_sort && s.flags.looted_pz_sort_brass_wire && s.flags.pipetteUsed && s.flags.looted_brew_vat_pure_serum; }, '分液室拿细铜丝，并用吸管抽净育液。', '书房·北 A 位门去分液室：解 sp_sort 收铜丝；再用玻璃吸管点分液·西培养槽并收净育液。', '在 brew_n 解 sp_sort 收 brass_wire；到 brew_w 用 glass_pipette 点 brew_vat，再点一次收 pure_serum。'],
-    ['any', function (s) { return s.flags.made_swollen_seed && s.flags.made_wax_seal; }, '在背包里完成三组合成。', '枯种+净育液=饱种；鸦羽+铜丝=缠羽；缠羽+蜂蜡=蜡封羽印（铜丝在分液架，蜂蜡在灯台）。', '背包依次组合：dry_seed+pure_serum、white_feather+brass_wire、bound_feather+beeswax。'],
-    ['any', function (s) { return s.flags.lensUnlocked; }, '合成镜胚并在书房磨成琥珀虫镜。', '琥珀原石+铜镜框=琥珀镜胚；带着镜胚去书房·东 C 位磨镜台加工。', 'comb(amber_stone, brass_frame) 得 lens_blank，到 study_e 用 lens_blank 点 study_grind。'],
-    ['any', function (s) { return s.flags.flowerBloom && s.flags.looted_herb_bed_dew_core; }, '让暖房巨花绽放，取得白巢露核。', '带着饱胀白种去暖房·南苗床种下（生长灯须已亮），再点 ▼ 收露核。', '到 herb_s 对 herb_bed 使用 swollen_seed，再空手点 herb_bed 收 dew_core。'],
-    ['any', function (s) { return s.flags.vaultDoorOpen && s.flags.pzDone_sp_eq && s.flags.looted_pz_eq_nest_key; }, '进心室解开方程式铜匣。', '用黄铜钥匙开书房·东心室侧门进入，解心室·北 sp_eq 收银巢钥。', 'study_e 的 door_study_vault 用 brass_key 开门再点进 vault_n，解 sp_eq 收 nest_key。'],
-    ['any', function (s) { return s.flags.corePlaced && s.flags.sealPlaced; }, '把心室南墙的白巢卵座安放好。', '对心室·南 C 位白巢卵座分别使用白巢露核与蜡封羽印。', '在 vault_s 依次用 dew_core 和 wax_seal 点 vault_nest。'],
-    ['any', function (s) { return s.flags.gateKeyUsed; }, '用银巢钥解锁心室四相之门。', '对心室·南 D 位的四相之门使用银巢钥，即可开启终局面板。', '在 vault_s 对 vault_gate 使用 nest_key，然后空手点它选择结局。'],
-    ['any', function (s) { return s.pages.length >= RL.PAGE_TOTAL; }, '想开真结局？先把 5 张残页找齐（可在提示里逐条问）。', '残页位置：门廊·东挂画、孵房铁盒底层（开 d2 后）、暖房·西挂画、书房符龛（开 s1 后）、心室·东书架。', 'hall_e 点 hall_frame；incub_w 开 d2 后点 incub_box；herb_w 点 herb_frame；study_w 开 s1（月波日）后点 study_sbox；vault_e 点 vault_book。'],
-    ['any', function (s) { return s.flags.secretPlaced; }, '真结局还差一枚透镜下才显形的白羽秘印。', '用心室西墙烛台线索需先点火绒：火绒盒点 vault_w 烛台（可解 s2）。秘印本身在 vault_e 用灵视找。', '到 vault_e 打开右上角「灵视」（lens on），点 E 位旧眼画 vault_sigil 取下白羽秘印，关灵视后到 vault_s 对 vault_altar 使用它。']
+  // 里程碑按推进逻辑排列，全部用持久 flag / pages 判断 done，不会因工具消耗倒退
+  RL.MILESTONES = [
+    { room: 'outer', done: function (s) { return !!s.flags.cuCl_cab_tall_d0_brass_rim; }, h1: '先开你正对面这台白漆高立柜。', h2: '空手点外厅北墙的高立柜拉近镜头，长按上格抽屉面板别松手拉开，点里面的镜框。', h3: '点高立柜进特写 → 按住上抽屉约半秒拉开 → 点黄铜镜框收入右侧背包 → 点下方 ↓ 回房间。' },
+    { room: 'outer', done: function (s) { return !!s.flags.pzDone_sp_sort && s.flags.looted_pz_sort_nutrient; }, h1: '外厅南墙的分液架把四色药水分开。', h2: '去外厅南墙解分液架，解开暗舱会露出育液，再点一下 ▼ 才收进包。', h3: '在外厅南墙解开分液架机关，随后再点一次机台领走「四色育液」。' },
+    { room: 'outer', done: function (s) { return !!s.flags.cuCl_cab_shoes_d0_dry_seed; }, h1: '外厅东墙门边的鞋柜里有一颗种子。', h2: '外厅东墙矮鞋柜，特写后拉上面那个抽屉（下面那格是空的）。', h3: '鞋柜上抽屉 d0 里藏着干种子，下抽屉是空的；长按上抽屉拉开点种子。' },
+    { room: 'outer', done: function (s) { return s.flags.seedPlanted; }, h1: '干种子和营养液要在右侧背包里先混合。', h2: '点右侧背包的干种子再点育液（或反序）合成浸种糊，拿去里间东墙苗床种下。', h3: '合成「浸种糊」，拿它去里间东墙点生长苗床种下。' },
+    { room: 'inner', done: function (s) { return s.flags.growLightOn; }, h1: '里间东墙苗床头顶的灯管还没亮。', h2: '里间东墙灯管板机关解开后会点亮暖色生长灯。', h3: '解开里间东墙的灯管板拼纹机关（sp_seg），生长灯就会亮起。' },
+    { room: 'inner', done: function (s) { return s.flags.heartPlaced; }, h1: '把开出来的白髓种核放进祭坛主座。', h2: '种下浸种糊且生长灯亮后苗床会开出种核（记得亲手点收），拿去里间西墙四相祭坛点主座安放。', h3: '种核在苗床以 ▼ 露出需点收；选中背包里的种核再点里间西墙中央四相祭坛安放。' },
+    { room: 'any', prereq: function (s) { return s.flags.heartPlaced; }, done: function (s) { return s.flags.heartPlaced && plDone(s); }, h1: '种核已归位，还差六座机关没全解开。', h2: '两间屋子各有一到三座机关台（齿轮、分液、折纸、滚珠、灯管、方程），全解才能开普通结局。', h3: '普通结局需要 6 个机关全部解开（pzDone），然后点里间西墙祭坛空手选「封存」。' },
+    { room: 'any', done: function (s) { return s.flags.lensUnlocked || RL.has(s, 'amber_lens'); }, h1: '想做琥珀虫镜，先凑镜框和琥珀，还要修好磨镜机。', h2: '镜框在外厅高立柜、琥珀在里间孵化立柜（都是长按拉开）；齿轮由外厅北墙齿轮台露出，装到磨镜台上。', h3: '镜框+琥珀合成透镜粗胚；齿轮台得齿轮装进外厅西墙磨镜台，再放镜胚打磨即得虫镜。' },
+    { room: 'any', done: function (s) { return s.flags.looted_hs_dbox_white_feather || s.flags.sealPlaced; }, h1: '密码铜匣的三位密码藏在虫迹墙里。', h2: '开启右上角灵视（琥珀虫镜）看外厅西墙虫迹暗墙的三组点数。', h3: '虫迹点阵是 5、2、8。在外厅西墙点开密码铜匣拨到 528，再点暗舱 ▼ 领白鸦羽。' },
+    { room: 'any', done: function (s) { return s.flags.looted_pz_eq_beeswax || s.flags.sealPlaced; }, h1: '蜂蜡在里间的方程柜里。', h2: '里间南墙中间的符号方程锁柜，解开图形方程后暗舱露出蜂蜡，再点一下收走。', h3: '解开里间南墙方程柜（sp_eq），再点机台领蜂蜡块。' },
+    { room: 'any', done: function (s) { return s.flags.sealPlaced; }, h1: '蜡封羽印要白羽加蜂蜡。', h2: '右侧背包里把蜂蜡和白鸦羽点在一起合成蜡封羽印，拿去里间西墙祭坛左侧羽槽。', h3: '合成 bound_feather 后，选中它点里间西墙左侧羽槽安放。' },
+    { room: 'inner', done: function (s) { return s.flags.ventOpen; }, h1: '里间南墙的羽符箱被油布压着。', h2: '里间北墙滚珠温控台（双珠滚珠机关）解开后排风扇会吹开油布。', h3: '解开里间北墙滚珠盘（sp_tilt），里间南墙油布就会吹开露出壁画和羽符箱。' },
+    { room: 'inner', done: function (s) { return s.flags.looted_hs_sbox_small_key || s.flags.wallboxUnlocked; }, h1: '羽符箱密码就是壁画上从左到右的三样符号。', h2: '看里间南墙吹开油布露出的壁画：弯月、波浪、太阳。点羽符箱拨成这三样。', h3: 'slock 依次拨成 moon（弯月）、wave（波浪）、sun（太阳）后点钥匙，再点箱子领小铜钥。' },
+    { room: 'any', done: function (s) { return s.flags.wallboxUnlocked; }, h1: '里间南墙右边那只挂锁铁盒，得在特写里开锁。', h2: '空手点挂锁铁盒拉近 → 右侧背包选小铜钥 → 点铁盒上方的挂锁（或进特写前直接用钥匙点铁盒）。', h3: '选中 small_key 后点铁盒挂锁即可解锁（小铜钥会自动收掉），随后长按拉开抽屉。' },
+    { room: 'any', done: function (s) { return s.flags.sigilPlaced; }, h1: '羽纹秘印要嵌进祭坛右侧暗槽。', h2: '打开里间南墙挂锁铁盒，里面除了秘印还有一张残页，两个都点走，再把秘印拿去里间西墙右暗槽。', h3: '铁盒里收走 secret_sigil 后，在里间西墙选中秘印点右侧暗槽（hs_sigil_slot）安放。' },
+    { room: 'any', done: function (s) { return s.pages.length >= 5; }, h1: '五张残页分别藏在抽屉、密码旁和折纸里。', h2: '高立柜上抽屉（残页1）、孵化立柜上抽屉（残页2）、挂锁铁盒（残页3）、外厅矮木柜（残页4）、折纸台（残页5）。', h3: '残页位置：1 外厅高立柜、2 里间孵化立柜、3 里间挂锁铁盒（小铜钥开）、4 外厅分液矮木柜、5 解开折纸台机关自动获得。' },
+    { room: 'any', done: function (s) { return s.flags.endingSeen_true; }, h1: '真结局条件都齐了就去四相祭坛。', h2: '点里间西墙的四相祭坛，选右侧「破壳」（真结局）按钮；若提示缺项，面板会直接列出缺哪项。', h3: '真结局 = 6 机关 + 种核已放 + 5 残页 + 左羽印 + 右秘印；直接空手点祭坛选「破壳」。' }
   ];
-  RL.MILESTONES = MS.map(function (m) {
-    return { room: m[0], done: m[1], h1: m[2], h2: m[3], h3: m[4] };
-  });
 
   RL.ENDING_CHECK = function (s, which) {
-    var base = allPz(s) && !!s.flags.corePlaced && !!s.flags.sealPlaced;
-    if (which === 'true') return { ok: !!(base && s.pages.length >= RL.PAGE_TOTAL && s.flags.secretPlaced) };
-    return { ok: !!base };
+    if (which === 'normal') return { ok: plDone(s) && !!s.flags.heartPlaced };
+    return { ok: plDone(s) && !!s.flags.heartPlaced && s.pages.length >= 5 && !!s.flags.sealPlaced && !!s.flags.sigilPlaced };
   };
-
   RL.endingRequirements = function (s, which) {
-    function row(inner, txt) {
-      return { html: '<svg viewBox="-32 -32 64 64" width="24" height="24" xmlns="http://www.w3.org/2000/svg">' + inner + '</svg><span style="font-size:16px;letter-spacing:.08em">' + txt + '</span>', ok: false };
-    }
-    var isT = which === 'true';
-    var r1 = row('<circle cx="0" cy="0" r="13" fill="none" stroke="#b8d8c8" stroke-width="5"/><circle cx="0" cy="0" r="4" fill="#b8d8c8"/>', pzN(s) + '/6');
-    r1.ok = allPz(s);
-    var r2 = row('<path d="M 0 -22 C 12 -4 18 6 18 13 A 18 18 0 1 1 -18 13 C -18 6 -12 -4 0 -22 Z" fill="#7fc7bd" stroke="#10201c" stroke-width="3"/>', (s.flags.corePlaced ? 1 : 0) + '/1');
-    r2.ok = !!s.flags.corePlaced;
-    var r3 = row('<circle cx="-6" cy="-2" r="11" fill="none" stroke="#e8c96a" stroke-width="6"/><path d="M 4 -2 L 24 -2 M 16 -2 L 16 9 M 23 -2 L 23 7" stroke="#e8c96a" stroke-width="5" stroke-linecap="round"/>', isT ? ((s.pages.length >= RL.PAGE_TOTAL ? 1 : 0) + (s.flags.secretPlaced ? 1 : 0)) + '/2' : (s.flags.sealPlaced ? 1 : 0) + '/1');
-    r3.ok = isT ? (s.pages.length >= RL.PAGE_TOTAL && !!s.flags.secretPlaced) : !!s.flags.sealPlaced;
-    var r4 = row('<rect x="-12" y="-20" width="24" height="40" rx="2" fill="#e8dfc2" stroke="#2b2418" stroke-width="3"/><path d="M -6 -8 L 6 -8 M -6 0 L 6 0 M -6 8 L 4 8" stroke="#5b4a2e" stroke-width="2.5"/>', s.pages.length + '/' + RL.PAGE_TOTAL);
-    r4.ok = s.pages.length >= RL.PAGE_TOTAL;
-    return [r1, r2, r3, r4];
+    var isT = which === 'true', pN = s.pages.length;
+    return [
+      { html: '<svg viewBox="0 0 40 40" width="30" height="30"><circle cx="20" cy="20" r="13" fill="#c99a4b" stroke="#1d1407" stroke-width="3"/><circle cx="20" cy="20" r="5" fill="#1d1407"/></svg><span>' + plCount(s) + '/6</span>', ok: plDone(s) },
+      { html: '<svg viewBox="0 0 40 40" width="30" height="30"><polygon points="20,5 33,13 33,27 20,35 7,27 7,13" fill="' + (s.flags.heartPlaced ? '#eef4f2' : '#394a42') + '" stroke="#1d1407" stroke-width="2.5"/></svg><span>1/1</span>', ok: !!s.flags.heartPlaced },
+      { html: '<svg viewBox="0 0 40 40" width="30" height="30"><rect x="9" y="6" width="22" height="28" rx="2" fill="#efe3c2" stroke="#3b2b14" stroke-width="2.5"/></svg><span>' + pN + '/5</span>', ok: isT ? (pN >= 5) : true },
+      { html: '<svg viewBox="0 0 40 40" width="30" height="30"><path d="M 20 5 C 32 12 30 28 20 36 C 10 28 8 12 20 5 Z" fill="#f0cf7c" stroke="#3b2b14" stroke-width="2.5"/></svg><span>' + ((s.flags.sealPlaced ? 1 : 0) + (s.flags.sigilPlaced ? 1 : 0)) + '/2</span>', ok: isT ? !!(s.flags.sealPlaced && s.flags.sigilPlaced) : true }
+    ];
   };
-
-  RL.INTRO_LINES = [
-    { who: 'narr', text: '冰面开了，白鸦死在巢里。' },
-    { who: 'narr', text: '每一枚蛋都是空的。' }
-  ];
 })(typeof window !== 'undefined' ? window : globalThis);
