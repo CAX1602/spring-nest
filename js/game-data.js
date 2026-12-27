@@ -36,7 +36,9 @@
     white_feather: { name: '白鸦羽', short: '白羽', desc: '和蜂蜡合成蜡封羽印' },
     bound_feather: { name: '蜡封羽印', short: '羽印', desc: '放进里间西墙祭坛左侧羽槽' },
     small_key: { name: '小铜钥', short: '小钥', desc: '开里间南墙挂锁铁盒（特写里点锁）' },
-    secret_sigil: { name: '羽纹秘印', short: '秘印', desc: '放进里间西墙祭坛右侧暗槽' }
+    secret_sigil: { name: '羽纹秘印', short: '秘印', desc: '放进里间西墙祭坛右侧暗槽' },
+    cold_marrow: { name: '寒髓结晶', short: '寒髓', desc: '放进外厅南墙石水槽里淬成露' },
+    dew_wake: { name: '醒鸦露', short: '鸦露', desc: '浇进里间北墙玻璃孵化箱唤醒白蛋' }
   };
 
   // 两房：outer 白鸦外厅（冷白苔绿）、inner 孵化里间（深青釉砖+暖金灯）
@@ -121,7 +123,9 @@
     pz_eq: '里间方程柜暗舱',
     hs_dbox: '外厅西墙密码匣',
     hs_sbox: '里间羽符箱',
-    hs_bed: '里间生长苗床'
+    hs_bed: '里间生长苗床',
+    hs_altar: '里间四相祭坛',
+    hs_sink: '外厅石水槽'
   };
 
   RL.DLOCKS = {
@@ -182,10 +186,12 @@
     gameKey: 'spring', code: '417', cubeColor: '#eef4f2', cubeName: '白方块',
     confirmTitle: '四相之门', normalLabel: '封存', trueLabel: '破壳', backLabel: '再看',
     normalEndTitle: '封存之春', trueEndTitle: '破壳归一',
-    normalEndDesc: '白方块被铅盒封住，白鸦围着育所飞了一夜。',
+    normalEndDesc: '白方块封进了铅盒。点「回到门前」回到育所，看看封存留下了什么。',
+    normalNote:'破壳须先「封存」一次：回来后在祭坛取寒髓，淬露孵出白鸦。',
+    trueNote:'下面条件全部打勾后，「破壳」即点亮可开。',
     trueEndDesc: '蛋壳从里面裂开，第一只白鸦飞向了湖心。',
     codeLabel: '春相密符', codeTip: '同站下一相自动继承；离线请记下这组三位密符。',
-    otherHint: '要开真结局：集齐 5 残页，并把蜡封羽印与羽纹秘印放入祭坛两侧。',
+    otherHint: '破壳要先封存一次：点「回到门前」完成封后仪式再来。',
     portalURL: 'https://cax1602.github.io/four-phases-lake/', portalLabel: '湖之四相总入口',
     seriesTag: '湖之四相 · 春相 白巢',
     returnView: 'inner_w',

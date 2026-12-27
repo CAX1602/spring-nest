@@ -13,7 +13,9 @@
     pz_eq: [391, 422, 0.85, 38],
     hs_dbox: [391, 186, 0.8, 36],
     hs_sbox: [391, 186, 0.8, 36],
-    hs_bed: [391, 388, 0.85, 38]
+    hs_bed: [391, 388, 0.85, 38],
+    hs_altar: [647, 324, 0.85, 34],
+    hs_sink: [909, 436, 0.85, 34]
   };
 
   // 道具 64×64 专属图标（统一深色粗描边 + 铜高光）
@@ -44,7 +46,9 @@
     white_feather: function () { return featherG('#f5f1e6', false); },
     bound_feather: function () { return featherG('#efe8d4', true); },
     small_key: function () { return '<g transform="rotate(-30 32 32)"><circle cx="19" cy="32" r="11" fill="none" stroke="#d8a94e" stroke-width="6"/><circle cx="19" cy="32" r="11" fill="none" ' + DK + '/><path d="M 29 32 L 53 32 M 45 32 L 45 41 M 51 32 L 51 39" stroke="#d8a94e" stroke-width="6" stroke-linecap="round"/><path d="M 29 32 L 53 32" stroke="#1d1409" stroke-width="1.5"/></g>'; },
-    secret_sigil: function () { return '<polygon points="32,5 54,19 54,45 32,59 10,45 10,19" fill="#263c35" ' + DK + '/><path d="M 32 14 C 42 20 40 36 32 44 C 24 36 22 20 32 14 Z" fill="#ffd966" stroke="#4d3610" stroke-width="2.5"/><line x1="32" y1="15" x2="32" y2="46" stroke="#4d3610" stroke-width="2"/>'; }
+    secret_sigil: function () { return '<polygon points="32,5 54,19 54,45 32,59 10,45 10,19" fill="#263c35" ' + DK + '/><path d="M 32 14 C 42 20 40 36 32 44 C 24 36 22 20 32 14 Z" fill="#ffd966" stroke="#4d3610" stroke-width="2.5"/><line x1="32" y1="15" x2="32" y2="46" stroke="#4d3610" stroke-width="2"/>'; },
+    cold_marrow: function () { return '<polygon points="30,6 46,22 40,52 22,54 16,26" fill="#bceef2" ' + DK + '/><polygon points="30,6 38,24 26,46" fill="#ffffff" opacity=".7"/><polygon points="46,28 56,40 44,54" fill="#8fd0dc" ' + DK + '/>'; },
+    dew_wake: function () { return '<circle cx="32" cy="32" r="26" fill="#bdf4ff" opacity=".22"/><rect x="26" y="6" width="12" height="9" rx="2" fill="#c99a4b" ' + DK + '/><path d="M 22 16 L 42 16 L 48 48 Q 32 58 16 48 Z" fill="#d8fbf8" ' + DK + '/><path d="M 19 38 L 45 38 L 47 48 Q 32 56 17 48 Z" fill="#7fd8d0"/><path d="M 32 26 C 38 34 38 42 32 44 C 26 42 26 34 32 26 Z" fill="#ffffff"/>'; }
   };
 
   // 两房背景：外厅冷白苔绿护墙；里间深青釉砖暖灯

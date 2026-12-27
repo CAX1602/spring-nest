@@ -16,6 +16,14 @@
     // C 玻璃孵化箱（弱交互）
     var inc = SP.cabinet(298, 486, 186, 100, { rows: 1, col: '#4d3824' }) + SP.jar(345, 486, 54, 120, '#f4efe2', '#6fb7ab') + SP.jar(436, 486, 54, 120, '#f4efe2', '#6fb7ab');
     inc += s.flags.pzDone_sp_tilt ? '<circle cx="436" cy="432" r="22" fill="#ffe39a" opacity=".22"/>' : '';
+    if (s.flags.hatchlingBorn) {
+      // 破壳后：蛋壳碎片 + 站在箱顶的发光小白鸦
+      inc += '<circle cx="391" cy="330" r="58" fill="#fff6d8" opacity=".22"/>' +
+        '<g stroke="#3b2c18" stroke-width="2.5"><polygon points="364,376 378,360 392,378" fill="#f6f1e2"/><polygon points="392,378 408,362 418,378" fill="#f6f1e2"/></g>' +
+        '<ellipse cx="391" cy="356" rx="22" ry="20" fill="#fbf8ee" stroke="#3b2c18" stroke-width="2.5"/><circle cx="394" cy="332" r="17" fill="#fffdf6" stroke="#3b2c18" stroke-width="2.5"/>' +
+        '<ellipse cx="380" cy="358" rx="10" ry="6" fill="#eee7d4" stroke="#3b2c18" stroke-width="2" transform="rotate(-20 380 358)"/>' +
+        '<polygon points="409,330 421,335 409,339" fill="#e8b23c" stroke="#3b2c18" stroke-width="2"/><circle cx="399" cy="328" r="2.8" fill="#14110d"/><circle cx="387" cy="328" r="2.4" fill="#14110d"/>';
+    }
     o += hs('hs_incubator', inc, 'C');
     // D 滚珠温控台机关
     o += hs('pz_tilt', G.stand(s, 'sp_tilt', 'D', '#4db6c4', G.miniPl.sp_tilt(s.flags.pzDone_sp_tilt)), 'D');

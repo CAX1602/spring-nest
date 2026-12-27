@@ -314,8 +314,12 @@
     modalLayer.classList.remove('hidden');
   }
   function shakeCard() {
+    // 只做红框光晕反馈，绝不位移弹窗、绝不删除 no-anim（避免结束后重播 popIn 缩放）
     var c = modalLayer.querySelector('.modal-card');
-    if (c) { c.classList.remove('no-anim', 'shake'); void c.offsetWidth; c.classList.add('shake'); setTimeout(function () { c.classList.remove('shake'); }, 320); }
+    if (!c) return;
+    c.classList.add('no-anim');
+    c.classList.remove('shake-flash'); void c.offsetWidth; c.classList.add('shake-flash');
+    setTimeout(function () { try { c.classList.remove('shake-flash'); } catch (e) {} }, 320);
   }
 
   // ---------------- 笔记（极简图标版） ----------------
@@ -504,7 +508,8 @@
     inGame = true; busy = false; selected = null; modalCtl = null;
     resetTransient(); inGame = true; show(gameEl);
     renderAll(); save();
-    showDialogue([{ who: 'hint', text: '已回到结局前。' }]);
+    var rLines = RL.ON_RETURN_ENDING_LINES ? RL.ON_RETURN_ENDING_LINES(state) : null;
+    showDialogue(rLines || [{ who: 'hint', text: '已回到结局前。' }]);
   }
 
   // ---------------- 开始 / 继续 / 标题 ----------------

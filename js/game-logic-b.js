@@ -20,7 +20,16 @@
       return null;
     }
     if (id === 'hs_incubator') {
-      if (item) return say('箱子里温度正好。');
+      if (item === 'dew_wake') {
+        if (s.flags.hatchlingBorn) return say('白鸦已经孵出来了。');
+        RL.take(s, 'dew_wake'); s.flags.hatchlingBorn = true;
+        RL.sweepTools(s);
+        return say('醒鸦露落进蛋壳——一只白鸦破壳探出头！');
+      }
+      if (item === 'cold_marrow') return say('寒髓太硬，先去外厅南墙水槽淬成露。');
+      if (item) return say('孵化箱用不上这个。');
+      if (s.flags.hatchlingBorn) return say('幼雏抖了抖翅膀，望向四相之门。');
+      if (s.flags.afterSeal) return say('箱里的白蛋在等一滴活水。');
       return say(s.flags.ventOpen ? '排风扇吹着，蛋壳轻轻的响。' : '箱里白蛋动了一下，又停了。');
     }
     return null;

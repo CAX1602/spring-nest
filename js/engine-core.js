@@ -215,6 +215,7 @@
       RL.sweepTools(s);
       return { ok: true, close: true, events: [{ t: 'ending', which: which }] };
     }
+    if (action === 'select_end_mode') return { ok: true, close: false, extra: { which: idx === 'true' ? 'true' : 'normal' } };
     if (Plib.defs[modalId]) {
       Plib.init(modalId, s);
       var r = Plib.act(modalId, s, action, idx, extra) || { ok: true };

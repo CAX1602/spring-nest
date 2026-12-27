@@ -303,3 +303,35 @@ button { font-family: inherit; }
 
 /* 右侧竖背包模式下，右侧转身箭头固定在背包列上方的右上角（绝不与背包格重叠） */
 #game.ui-vert-inv #turn-right { top: calc(var(--u) * 8.4); bottom: auto; transform: none; height: calc(var(--u) * 5.8); width: calc(var(--u) * 4.2); right: calc(var(--u) * .65); font-size: calc(var(--u) * 3); }
+
+
+/* ---- 结局面板：固定画框高度 + 模式标签 + 亮暗按钮 ---- */
+.end-confirm-wrap { height: 530px; min-height: 530px; justify-content: flex-start; }
+.end-req-list { height: 204px; min-height: 204px; justify-content: flex-start; margin: 6px 0 4px; }
+.end-mode-tabs { display: flex; gap: 14px; justify-content: center; align-items: center; height: 40px; min-height: 40px; margin: 2px 0 4px; }
+.end-mode-tab { min-width: 118px; letter-spacing: .18em; }
+.end-mode-tab.active { background: #4a3618; border-color: #ffd966; color: #ffe8a8; box-shadow: 0 0 10px rgba(240,207,124,.22); }
+.end-confirm-note { height: 24px; min-height: 24px; font-size: 13px; color: #cbb685; line-height: 24px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 96%; }
+.end-btn-dim { opacity: .42; filter: saturate(.3); }
+.end-btn-lit { box-shadow: 0 0 16px rgba(240, 207, 124, .22); }
+.end-req-ic .end-lbl { font-size: 17px; color: #eadbb8; letter-spacing: .04em; }
+.end-req-ic .end-num { font-family: var(--font-num); font-size: 18px; color: #f0cf7c; margin-left: 10px; }
+
+/* 结局面板绝对固定像素外框，切标签/拦截提示零尺寸变化 */
+.modal-card.modal-confirmEnd { height: 648px; max-height: 96vh; }
+.end-confirm-wrap { height: 568px; min-height: 568px; }
+.end-confirm-head, .end-mode-tabs, .end-req-list, .end-confirm-note, .end-confirm-msg, .end-choice-btns { flex-shrink: 0 !important; }
+
+.modal-card.modal-confirmEnd { height: 656px; overflow: hidden; }
+.end-confirm-wrap { height: 560px; min-height: 560px; }
+
+
+/* 根除弹窗位移/重播：错误反馈改为纯边框红晕，绝不动 transform */
+.modal-card.shake { animation: none !important; transform: none !important; }
+.modal-card.no-anim { animation: none !important; }
+@keyframes borderFlashNoMove {
+  0%, 100% { box-shadow: 0 24px 70px rgba(0,0,0,.85), 0 0 0 0 rgba(232,90,60,0); border-color: #7a6238; }
+  50% { box-shadow: 0 24px 70px rgba(0,0,0,.85), 0 0 0 4px rgba(232,90,60,.75); border-color: #e85a3c; }
+}
+.modal-card.shake-flash { animation: borderFlashNoMove .32s ease !important; }
+.end-msg-bad { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: #eb9b82; letter-spacing: .06em; }

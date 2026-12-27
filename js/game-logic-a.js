@@ -54,9 +54,16 @@
       return null;
     }
     if (id === 'hs_sink') {
-      if (item === 'clean_cup') return null;
+      if (item === 'cold_marrow') {
+        if (s.flags.marrowQuenched) return say('寒髓已经淬进水里了，把露舀走。');
+        RL.take(s, 'cold_marrow'); s.flags.marrowQuenched = true;
+        RL.revealLoot(s, 'hs_sink', ['dew_wake']);
+        RL.sweepTools(s);
+        return say('寒髓入水化成一汪亮露，点水面收进瓶。');
+      }
       if (item) return say('水槽不用这个。');
-      return say('水是从湖里引来的。');
+      if (s.flags.marrowQuenched && !s.flags.hatchlingBorn) return say('水槽里凝着亮露（看 ▼）。');
+      return say('湖水引来的石槽，冰凉刺骨。');
     }
     return null;
   };

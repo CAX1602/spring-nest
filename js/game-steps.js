@@ -115,15 +115,36 @@
   S.push({ op: 'check', flag: 'sigilPlaced' });
   S.push({ op: 'saveLoad' }); // 读档后透镜仍在
 
-  // 普通结局：空手点祭坛开四相门 → 封存 → 过场到结算卡
+  // 普通结局：空手点祭坛开四相门 → 先试破壳被正确拦下 → 再点亮的「封存」走完普通结局
   hs('hs_altar');
+  shot('confirm-normal-lit-true-dim');
+  S.push({ op: 'tryEndBlocked', which: 'true' });
+  shot('confirm-true-blocked-list');
   S.push({ op: 'confirmEnd', which: 'normal' }, { op: 'cinemaSkip' });
   RL.STEPS = S;
 
-  // 回门前（引擎放回 returnView = inner_w）后直接开真结局
+  // 封存归来后：祭坛渗出寒髓，但破壳仍需做完封后仪式才能开启
   RL.STEPS_TRUE = [
+    { op: 'hs', id: 'hs_altar' },            // 收祭坛上露出的 ▼ 寒髓结晶（优先领露出物，不开面板）
+    { op: 'check', item: 'cold_marrow' },
+    { op: 'hs', id: 'hs_altar' },            // 无露出物后点开四相门
+    { op: 'tryEndBlocked', which: 'true' },  // 光回来不孵白鸦依然开不了破壳
+    { op: 'closeModal' },
+    { op: 'hs', id: 'door_to_outer' },       // 回外厅（outer_e）
+    { op: 'face', view: 'outer_s' },
+    { op: 'hs', id: 'hs_sink', item: 'cold_marrow' }, // 淬寒髓成露，露出醒鸦露
+    { op: 'check', flag: 'marrowQuenched' },
+    { op: 'hs', id: 'hs_sink' },             // 亲手点 ▼ 收醒鸦露
+    { op: 'check', item: 'dew_wake' },
+    { op: 'face', view: 'outer_e' },
+    { op: 'hs', id: 'door_to_inner' },       // 回里间（inner_w）
+    { op: 'face', view: 'inner_n' },
+    { op: 'hs', id: 'hs_incubator', item: 'dew_wake' }, // 浇露孵出白鸦
+    { op: 'check', flag: 'hatchlingBorn' },
+    { op: 'shot', name: 'chick-hatched' },
     { op: 'face', view: 'inner_w' },
     { op: 'hs', id: 'hs_altar' },
+    { op: 'shot', name: 'confirm-true-lit-both' },
     { op: 'confirmEnd', which: 'true' },
     { op: 'cinemaSkip' }
   ];
