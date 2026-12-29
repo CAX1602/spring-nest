@@ -77,7 +77,7 @@
       return o + '</g>';
     },
     dotsSVG: function (n, cx, cy) {
-      if (!n || n <= 0) return '<circle cx="' + cx + '" cy="' + cy + '" r="10" fill="none" stroke="#cbbd9c" stroke-width="2.5" stroke-dasharray="3 2.5"/>';
+      if (!n || n <= 0) return Art.txt(cx, cy + 12, '0', 36, '#f0cf7c', 'font-weight="bold" paint-order="stroke" stroke="#2b1e0d" stroke-width="4"');
       var o = '', perRow = Math.min(5, Math.max(3, Math.ceil(Math.sqrt(n * 1.5)))), r = 5.5;
       var rows = Math.ceil(n / perRow);
       for (var i = 0; i < n; i++) {
@@ -239,7 +239,7 @@
         }
         o += '<g class="pz-tile" data-act="ok"><rect class="pz-bg" x="736" y="228" width="64" height="122" rx="9" fill="#4b331c" stroke="#c99a4b" stroke-width="3.5"/>' + Art.vicon('key', 768, 289, 50) + '</g>';
         var st = pz.bad ? Art.vicon('cross', 230, 22, 28) : Art.vicon('check', 230, 22, 26, '#8a7d60');
-        return Art.svgWrap('0 0 820 414', o, '', 'pz-svg') + Art.iconStatusBar(Art.statusSvg(st));
+        return Art.svgWrap('0 0 820 414', o, '', 'pz-svg') + Art.iconStatusBar(Art.statusSvg(st)) + Art.pzBottomIcons('', false);
       }
     });
   }
